@@ -8,26 +8,29 @@ import java.util.Iterator;
 import java.util.Locale;
 
 public class DataProviderUtils {
-    static String LoginDataPath = LoadProperties.LoginDataPath;
-    static String FormDataPath = LoadProperties.FormDataPath;
 
     @DataProvider(name = "LoginData")
     public static Iterator<Object[]> LoginData() throws IOException {
-        return readJsonData(validateFilePath(LoginDataPath));
+        return readData(validateFilePath(LoadProperties.LoginDataPath));
     }
+
     @DataProvider(name = "FormData")
     public static Iterator<Object[]> formData() throws IOException {
-        return readJsonData(validateFilePath(FormDataPath));
+        return readData(validateFilePath(LoadProperties.FormDataPath));
     }
+
     private static String validateFilePath(String filePath) {
-        if (filePath == null || filePath.isEmpty()) {
+        if (filePath == null || filePath.trim().isEmpty()) {
             throw new IllegalArgumentException("File path cannot be null or empty");
         }
-        return filePath.toLowerCase(Locale.ROOT);
+        return filePath.trim();
     }
 
-
-    private static Iterator<Object[]> readJsonData(String filePath) throws IOException {
-        return JSONReaderUtil.readJson(validateFilePath(filePath));
+    private static Iterator<Object[]> readData(String filePath) throws IOException {
+        String lower = filePath.toLowerCase(Locale.ROOT);
+        if (lower.endsWith(".json")) {
+            return JSONReaderUtil.readJson(filePath);
+        }
+        throw new IllegalArgumentException("Unsupported data format: " + filePath);
     }
 }

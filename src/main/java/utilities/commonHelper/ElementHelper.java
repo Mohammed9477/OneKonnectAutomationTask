@@ -5,11 +5,13 @@ import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.ui.*;
 import utilities.driverManger.DriverManger;
 
+import utilities.config.LoadProperties;
+
 import java.time.Duration;
 import java.util.List;
 
 public class ElementHelper {
-    private static final int waitingTime = 30;
+    private static final int waitingTime = LoadProperties.EXPLICIT_WAIT_SECONDS;
 
     /**
      * -----------------------------

@@ -3,51 +3,47 @@ package utilities.driverManger;
 import io.github.bonigarcia.wdm.WebDriverManager;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.edge.EdgeDriver;
 import org.openqa.selenium.firefox.FirefoxDriver;
 import utilities.config.LoadProperties;
 
-import java.time.Duration;
-import java.util.HashMap;
-import java.util.Map;
-
 public class DriverManger {
-    static WebDriver driver ;
-    // get it from properities file
-    static String BrowserName= LoadProperties.BROWSER;
-    static String URL=LoadProperties.URL;
+    private static final ThreadLocal<WebDriver> driver = new ThreadLocal<>();
 
-    public  static  void initiation() {
+    public static void initiation() {
+        String browser = LoadProperties.BROWSER.trim();
+        WebDriver webDriver;
 
-        if (BrowserName.trim().equalsIgnoreCase("chrome")) {
+        if (browser.equalsIgnoreCase("chrome")) {
             WebDriverManager.chromedriver().setup();
-            driver = new ChromeDriver();
-        } else if (BrowserName.trim().equalsIgnoreCase("firefox")) {
+            webDriver = new ChromeDriver();
+        } else if (browser.equalsIgnoreCase("firefox")) {
             WebDriverManager.firefoxdriver().setup();
-            driver = new FirefoxDriver();
-        } else if (BrowserName.trim().equalsIgnoreCase("edge")) {
+            webDriver = new FirefoxDriver();
+        } else if (browser.equalsIgnoreCase("edge")) {
             WebDriverManager.edgedriver().setup();
-            driver = new EdgeDriver();
-        } else if (BrowserName.trim().equalsIgnoreCase("remote")) {
-
-            //      driver = new RemoteWebDriver(new URL("http://localhost:4444/wd/hub"));
-        }else{
-            System.out.print(" browser name not correct!!");
+            webDriver = new EdgeDriver();
+        } else {
+            throw new IllegalArgumentException("Unsupported browser name: " + browser);
         }
-        driver.get(URL);
-        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(30));
-        driver.manage().window().maximize();
-        driver.manage().deleteAllCookies();
+
+        webDriver.manage().window().maximize();
+        webDriver.manage().deleteAllCookies();
+        webDriver.get(LoadProperties.URL);
+        driver.set(webDriver);
     }
 
-    public  static WebDriver  getDriver(){
-        if (driver==null){
+    public static WebDriver getDriver() {
+        if (driver.get() == null) {
             initiation();
         }
-        return driver;
+        return driver.get();
     }
-    public static  void  closeDriver(){
-        driver.quit();
+
+    public static void closeDriver() {
+        if (driver.get() != null) {
+            driver.get().quit();
+            driver.remove();
+        }
     }
 }
